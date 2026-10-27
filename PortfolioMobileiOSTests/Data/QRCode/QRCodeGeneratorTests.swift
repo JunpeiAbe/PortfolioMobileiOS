@@ -21,7 +21,7 @@ struct QRCodeGeneratorTests {
 
     @Test(arguments: [0, -1])
     func rejectsInvalidScale(scale: Int) {
-        #expect(throws: QRCodeGenerator.GenerationError.invalidScale) {
+        #expect(throws: QRCodeGenerationError.invalidScale) {
             try QRCodeGenerator().generate(uuid: UUID(), scale: scale)
         }
     }

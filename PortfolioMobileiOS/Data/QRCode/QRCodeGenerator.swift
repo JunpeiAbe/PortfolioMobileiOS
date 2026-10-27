@@ -3,16 +3,11 @@ import CoreImage.CIFilterBuiltins
 import UIKit
 
 struct QRCodeGenerator {
-    enum GenerationError: Error, Equatable {
-        case invalidScale
-        case generationFailed
-    }
-
     /// UUID文字列を、周囲に4モジュールの余白を持つQR画像へ変換する。
     /// SwiftUIでは `.interpolation(.none)` を指定して表示する。
     func generate(uuid: UUID, scale: Int = 8) throws -> UIImage {
         guard scale > 0 else {
-            throw GenerationError.invalidScale
+            throw QRCodeGenerationError.invalidScale
         }
 
         let filter = CIFilter.qrCodeGenerator()
@@ -20,7 +15,7 @@ struct QRCodeGenerator {
         filter.correctionLevel = "H"
 
         guard let output = filter.outputImage else {
-            throw GenerationError.generationFailed
+            throw QRCodeGenerationError.generationFailed
         }
 
         let extent = output.extent.insetBy(dx: -4, dy: -4)
@@ -31,7 +26,7 @@ struct QRCodeGenerator {
             .transformed(by: CGAffineTransform(scaleX: CGFloat(scale), y: CGFloat(scale)))
 
         guard let cgImage = CIContext().createCGImage(image, from: image.extent) else {
-            throw GenerationError.generationFailed
+            throw QRCodeGenerationError.generationFailed
         }
 
         return UIImage(cgImage: cgImage)
