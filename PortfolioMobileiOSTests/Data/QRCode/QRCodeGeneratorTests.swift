@@ -1,6 +1,7 @@
 import CoreImage
 import Foundation
 import Testing
+import UIKit
 @testable import PortfolioMobileiOS
 
 struct QRCodeGeneratorTests {
