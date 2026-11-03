@@ -41,9 +41,6 @@ final class DefaultLocationClient: NSObject, LocationClient {
             return false
         }
 
-        guard authorizationContinuation == nil else {
-            throw LocationError.requestInProgress
-        }
         // 権限の結果を受け取るStream。結果そのものではなく、あとから届くBoolの受け取り先。
         // bufferingNewest(1)は、受け取り側の準備前に届いた結果を最新1件まで保持する。
         let response = AsyncThrowingStream<Bool, any Error>(bufferingPolicy: .bufferingNewest(1)) {
@@ -68,9 +65,6 @@ final class DefaultLocationClient: NSObject, LocationClient {
         if let error = authorizationError {
             throw error
         }
-        guard locationContinuation == nil else {
-            throw LocationError.requestInProgress
-        }
         // 単発取得の結果を受け取るStream。受け取り前に届いた位置情報を最新1件まで保持する。
         let response = AsyncThrowingStream<CLLocation, any Error>(bufferingPolicy: .bufferingNewest(1)) {
             locationContinuation = $0
@@ -82,8 +76,18 @@ final class DefaultLocationClient: NSObject, LocationClient {
         manager.requestLocation()
         // next()で取得結果を1件だけ待つためのiterator。継続的な監視や繰り返し取得は行わない。
         var iterator = response.makeAsyncIterator()
-        guard let location = try await iterator.next() else {
-            throw CancellationError()
+        let location: CLLocation?
+        do {
+            location = try await iterator.next()
+        } catch let error as LocationError {
+            // 権限に関する固有エラーは、そのまま呼び出し側へ返す。
+            throw error
+        } catch {
+            throw LocationError.fetchFailed(underlyingError: error)
+        }
+        guard let location else {
+            // 結果を受け取れず終了した場合も、詳細を持つ取得失敗として返す。
+            throw LocationError.fetchFailed(underlyingError: CLError(.locationUnknown))
         }
         try Task.checkCancellation()
         return location

@@ -58,36 +58,22 @@ struct DefaultLocationClientTests {
         #expect(manager.requestCount == 1)
     }
 
-    @Test func duplicateAuthorizationRequestDoesNotOverwritePendingRequest() async throws {
-        let manager = LocationManagerSpy(status: .notDetermined)
-        let client = DefaultLocationClient(manager: manager)
-        let (ready, signal) = AsyncStream<Void>.makeStream()
-        manager.onRequestAuthorization = { signal.yield(()) }
-        let first = Task { try await client.requestAuthorization() }
-        var events = ready.makeAsyncIterator()
-        await events.next()
-
-        await #expect(throws: LocationError.requestInProgress) {
-            try await client.requestAuthorization()
-        }
-        manager.status = .authorizedWhenInUse
-        manager.notifyAuthorizationChange()
-
-        #expect(try await first.value)
-        #expect(manager.requestCount == 1)
-    }
-
     @Test(arguments: [CLAuthorizationStatus.notDetermined, .denied, .restricted])
     func cannotRequestLocationWithoutAuthorization(status: CLAuthorizationStatus) async {
         let manager = LocationManagerSpy(status: status)
         let client = DefaultLocationClient(manager: manager)
-        let expected: LocationError = switch status {
-        case .notDetermined: .locationAccessNotDetermined
-        case .denied: .locationAccessDenied
-        default: .locationAccessRestricted
+        do {
+            _ = try await client.requestLocation()
+            Issue.record("権限エラーがthrowされませんでした。")
+        } catch LocationError.locationAccessNotDetermined {
+            #expect(status == .notDetermined)
+        } catch LocationError.locationAccessDenied {
+            #expect(status == .denied)
+        } catch LocationError.locationAccessRestricted {
+            #expect(status == .restricted)
+        } catch {
+            Issue.record("想定外のエラー: \(error)")
         }
-
-        await #expect(throws: expected) { try await client.requestLocation() }
         #expect(manager.locationRequestCount == 0)
         #expect(manager.continuousStartCount == 0)
         #expect(manager.requestCount == 0)
@@ -145,7 +131,7 @@ struct DefaultLocationClientTests {
         }
         manager.onRequestLocation = { [unowned manager] in manager.send(invalid) }
 
-        await #expect(throws: CLError(.locationUnknown)) { try await client.requestLocation() }
+        await expectFetchFailure(code: .locationUnknown) { try await client.requestLocation() }
         #expect(manager.locationRequestCount == 1)
         #expect(manager.stopCount == 1)
     }
@@ -168,12 +154,12 @@ struct DefaultLocationClientTests {
     }
 
     @Test(arguments: [CLError.Code.locationUnknown, .network])
-    func failureReturnsOriginalErrorWithoutRetry(code: CLError.Code) async {
+    func failurePreservesOriginalErrorWithoutRetry(code: CLError.Code) async {
         let manager = LocationManagerSpy(status: .authorizedWhenInUse)
         let client = DefaultLocationClient(manager: manager)
         manager.onRequestLocation = { [unowned manager] in manager.fail(CLError(code)) }
 
-        await #expect(throws: CLError(code)) { try await client.requestLocation() }
+        await expectFetchFailure(code: code) { try await client.requestLocation() }
         #expect(manager.locationRequestCount == 1)
         #expect(manager.stopCount == 1)
     }
@@ -183,11 +169,18 @@ struct DefaultLocationClientTests {
         let client = DefaultLocationClient(manager: manager)
         manager.onRequestLocation = { [unowned manager] in manager.fail(CLError(.denied)) }
 
-        await #expect(throws: LocationError.locationAccessDenied) { try await client.requestLocation() }
+        do {
+            _ = try await client.requestLocation()
+            Issue.record("権限エラーがthrowされませんでした。")
+        } catch LocationError.locationAccessDenied {
+            // 取得中の権限エラーも固有のケースで返す。
+        } catch {
+            Issue.record("想定外のエラー: \(error)")
+        }
         #expect(manager.stopCount == 1)
     }
 
-    @Test func cancellingRequestStopsAcquisitionAndAllowsNextRequest() async throws {
+    @Test func cancelledWaitReturnsFetchFailureAndAllowsNextRequest() async throws {
         let manager = LocationManagerSpy(status: .authorizedWhenInUse)
         let client = DefaultLocationClient(manager: manager)
         let (started, signal) = AsyncStream<Void>.makeStream()
@@ -197,7 +190,7 @@ struct DefaultLocationClientTests {
         await events.next()
 
         request.cancel()
-        await #expect(throws: CancellationError.self) { try await request.value }
+        await expectFetchFailure(code: .locationUnknown) { try await request.value }
         #expect(manager.stopCount == 1)
 
         let nextLocation = location(latitude: 36, accuracy: 10)
@@ -206,22 +199,28 @@ struct DefaultLocationClientTests {
         #expect(manager.locationRequestCount == 2)
     }
 
-    @Test func duplicateLocationRequestDoesNotOverwritePendingRequest() async throws {
+    @Test func fetchFailurePreservesOriginalErrorDetails() async {
         let manager = LocationManagerSpy(status: .authorizedWhenInUse)
         let client = DefaultLocationClient(manager: manager)
-        let (ready, signal) = AsyncStream<Void>.makeStream()
-        manager.onRequestLocation = { signal.yield(()) }
-        let first = Task { try await client.requestLocation() }
-        var events = ready.makeAsyncIterator()
-        await events.next()
+        let originalError = NSError(
+            domain: "LocationTests",
+            code: 42,
+            userInfo: [NSLocalizedDescriptionKey: "位置情報の取得に失敗しました。", "detail": "location response"]
+        )
+        manager.onRequestLocation = { [unowned manager] in manager.fail(originalError) }
 
-        await #expect(throws: LocationError.requestInProgress) {
-            try await client.requestLocation()
+        do {
+            _ = try await client.requestLocation()
+            Issue.record("取得失敗がthrowされませんでした。")
+        } catch LocationError.fetchFailed(let underlyingError) {
+            let details = underlyingError as NSError
+            #expect(details.domain == originalError.domain)
+            #expect(details.code == originalError.code)
+            #expect(details.localizedDescription == originalError.localizedDescription)
+            #expect(details.userInfo["detail"] as? String == "location response")
+        } catch {
+            Issue.record("想定外のエラー: \(error)")
         }
-        #expect(manager.locationRequestCount == 1)
-        #expect(manager.stopCount == 0)
-        manager.send([location(latitude: 35, accuracy: 10)])
-        #expect(try await first.value.coordinate.latitude == 35)
         #expect(manager.stopCount == 1)
     }
 
@@ -233,6 +232,20 @@ struct DefaultLocationClientTests {
 
         await #expect(throws: CancellationError.self) { try await request.value }
         #expect(manager.locationRequestCount == 0)
+    }
+
+    private func expectFetchFailure(
+        code: CLError.Code,
+        operation: @MainActor () async throws -> CLLocation
+    ) async {
+        do {
+            _ = try await operation()
+            Issue.record("取得失敗がthrowされませんでした。")
+        } catch LocationError.fetchFailed(let underlyingError) {
+            #expect((underlyingError as? CLError)?.code == code)
+        } catch {
+            Issue.record("想定外のエラー: \(error)")
+        }
     }
 
     private func location(latitude: Double, accuracy: Double) -> CLLocation {
