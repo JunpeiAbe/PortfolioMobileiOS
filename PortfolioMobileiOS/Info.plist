@@ -12,5 +12,11 @@
 	<array>
 		<string>remote-notification</string>
 	</array>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_portfolio-file._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>近くの端末を探し、データを送受信するためにローカルネットワークを使用します。</string>
 </dict>
 </plist>
