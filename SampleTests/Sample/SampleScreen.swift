@@ -2,23 +2,29 @@ import SwiftUI
 
 struct SampleScreen: View {
     
-    @State var state: SampleScreenViewState
+    @State var state: SampleScreenState
     
-    init(state: SampleScreenViewState) {
+    init(state: SampleScreenState) {
         self.state = state
     }
     
     var body: some View {
         VStack {
             Button {
-                state.onPrimaryButtonPressed()
+                state.primaryTask?.cancel()
+                state.primaryTask = Task {
+                    await state.onPrimaryButtonPressed()
+                }
             } label: {
                 Text("Primary")
             }
             .buttonStyle(.plain)
             
             Button {
-                state.onSecondaryButtonPressed()
+                state.secondaryTask?.cancel()
+                state.secondaryTask = Task {
+                    await state.onSecondaryButtonPressed()
+                }
             } label: {
                 Text("Secondary")
             }

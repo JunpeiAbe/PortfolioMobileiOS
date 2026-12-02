@@ -1,8 +1,10 @@
 import SwiftUI
 @MainActor @Observable
-final class SampleScreenViewState {
+final class SampleScreenState {
     var isFetchCompleted: Bool = false
     var isStreamDataFetched: Bool = false
+    var fetchDataError: Error?
+    var fetchStreamDataError: Error?
     var primaryTask: Task<Void,Never>?
     var secondaryTask: Task<Void,Never>?
     var model: SampleModel?
@@ -14,33 +16,29 @@ final class SampleScreenViewState {
         self.interactor = interactor
     }
     
-    func onPrimaryButtonPressed() {
-        primaryTask = Task {
-            defer {
-                isFetchCompleted = false
-            }
-            do {
-                model = try await interactor.fetchData()
-                isFetchCompleted = true
-            } catch {
-                print(error)
-            }
+    func onPrimaryButtonPressed() async {
+        do {
+            model = try await interactor.fetchData()
+            isFetchCompleted = true
+        } catch {
+            model = nil
+            fetchDataError = error
+            isFetchCompleted = false
+            print(error)
         }
     }
     
-    func onSecondaryButtonPressed() {
-        secondaryTask = Task {
-            defer {
-                isStreamDataFetched = false
+    func onSecondaryButtonPressed() async {
+        do {
+            for try await model in interactor.fetchStreamData() {
+                models.append(model)
             }
-            do {
-                for try await model in interactor.fetchStreamData() {
-                    models.append(model)
-                }
-                isStreamDataFetched = true
-            } catch {
-                print(error)
-            }
+            isStreamDataFetched = true
+        } catch {
+            models = []
+            fetchStreamDataError = error
+            isStreamDataFetched = false
+            print(error)
         }
     }
     
