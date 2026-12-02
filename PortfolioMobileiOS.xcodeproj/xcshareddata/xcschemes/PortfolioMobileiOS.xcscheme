@@ -52,6 +52,26 @@
                ReferencedContainer = "container:PortfolioMobileiOS.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "6888813E30C0707C00E9F890"
+               BuildableName = "SampleTests.xctest"
+               ReferencedContainer = "container:PortfolioMobileiOS.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "6888815030C070B600E9F890"
+               BuildableName = "SampleTests.xctest"
+               ReferencedContainer = "container:PortfolioMobileiOS.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

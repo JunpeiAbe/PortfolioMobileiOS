@@ -25,12 +25,20 @@
 			remoteGlobalIDString = 684FF09C2FAF39CE00BE1DBE;
 			remoteInfo = PortfolioMobileiOS;
 		};
+		6888815530C070B600E9F890 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 684FF0952FAF39CE00BE1DBE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 684FF09C2FAF39CE00BE1DBE;
+			remoteInfo = PortfolioMobileiOS;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		684FF09D2FAF39CE00BE1DBE /* PortfolioMobileiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PortfolioMobileiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		684FF0AA2FAF39D000BE1DBE /* PortfolioMobileiOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PortfolioMobileiOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		684FF0B42FAF39D000BE1DBE /* PortfolioMobileiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PortfolioMobileiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6888815130C070B600E9F890 /* SampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		68B1334D3045A8270038F9B8 /* PMiOSPreview.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PMiOSPreview.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -243,6 +251,11 @@
 			path = PortfolioMobileiOSUITests;
 			sourceTree = "<group>";
 		};
+		6888815230C070B600E9F890 /* SampleTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SampleTests;
+			sourceTree = "<group>";
+		};
 		68B130503045A6C60038F9B8 /* PMiOSPreview */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -276,6 +289,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6888814E30C070B600E9F890 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		68B1334A3045A8270038F9B8 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -293,6 +313,7 @@
 				684FF0AD2FAF39D000BE1DBE /* PortfolioMobileiOSTests */,
 				684FF0B72FAF39D000BE1DBE /* PortfolioMobileiOSUITests */,
 				68B130503045A6C60038F9B8 /* PMiOSPreview */,
+				6888815230C070B600E9F890 /* SampleTests */,
 				684FF09E2FAF39CE00BE1DBE /* Products */,
 			);
 			sourceTree = "<group>";
@@ -304,6 +325,7 @@
 				684FF0AA2FAF39D000BE1DBE /* PortfolioMobileiOSTests.xctest */,
 				684FF0B42FAF39D000BE1DBE /* PortfolioMobileiOSUITests.xctest */,
 				68B1334D3045A8270038F9B8 /* PMiOSPreview.app */,
+				6888815130C070B600E9F890 /* SampleTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -380,6 +402,29 @@
 			productReference = 684FF0B42FAF39D000BE1DBE /* PortfolioMobileiOSUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		6888815030C070B600E9F890 /* SampleTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6888815730C070B600E9F890 /* Build configuration list for PBXNativeTarget "SampleTests" */;
+			buildPhases = (
+				6888814D30C070B600E9F890 /* Sources */,
+				6888814E30C070B600E9F890 /* Frameworks */,
+				6888814F30C070B600E9F890 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6888815630C070B600E9F890 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6888815230C070B600E9F890 /* SampleTests */,
+			);
+			name = SampleTests;
+			packageProductDependencies = (
+			);
+			productName = SampleTests;
+			productReference = 6888815130C070B600E9F890 /* SampleTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		68B1334C3045A8270038F9B8 /* PMiOSPreview */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 68B133553045A8280038F9B8 /* Build configuration list for PBXNativeTarget "PMiOSPreview" */;
@@ -409,7 +454,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2700;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					684FF09C2FAF39CE00BE1DBE = {
@@ -421,6 +466,10 @@
 					};
 					684FF0B32FAF39D000BE1DBE = {
 						CreatedOnToolsVersion = 26.3;
+						TestTargetID = 684FF09C2FAF39CE00BE1DBE;
+					};
+					6888815030C070B600E9F890 = {
+						CreatedOnToolsVersion = 27.2;
 						TestTargetID = 684FF09C2FAF39CE00BE1DBE;
 					};
 					68B1334C3045A8270038F9B8 = {
@@ -449,6 +498,7 @@
 				684FF0A92FAF39D000BE1DBE /* PortfolioMobileiOSTests */,
 				684FF0B32FAF39D000BE1DBE /* PortfolioMobileiOSUITests */,
 				68B1334C3045A8270038F9B8 /* PMiOSPreview */,
+				6888815030C070B600E9F890 /* SampleTests */,
 			);
 		};
 /* End PBXProject section */
@@ -469,6 +519,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		684FF0B22FAF39D000BE1DBE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6888814F30C070B600E9F890 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -506,6 +563,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6888814D30C070B600E9F890 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		68B133493045A8270038F9B8 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -525,6 +589,11 @@
 			isa = PBXTargetDependency;
 			target = 684FF09C2FAF39CE00BE1DBE /* PortfolioMobileiOS */;
 			targetProxy = 684FF0B52FAF39D000BE1DBE /* PBXContainerItemProxy */;
+		};
+		6888815630C070B600E9F890 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 684FF09C2FAF39CE00BE1DBE /* PortfolioMobileiOS */;
+			targetProxy = 6888815530C070B600E9F890 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -961,6 +1030,72 @@
 			};
 			name = Staging;
 		};
+		6888815830C070B600E9F890 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 788DC5C46S;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.junpeiabe.SampleTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PortfolioMobileiOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PortfolioMobileiOS";
+			};
+			name = Debug;
+		};
+		6888815930C070B600E9F890 /* Staging */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 788DC5C46S;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.junpeiabe.SampleTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PortfolioMobileiOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PortfolioMobileiOS";
+			};
+			name = Staging;
+		};
+		6888815A30C070B600E9F890 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 788DC5C46S;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.junpeiabe.SampleTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PortfolioMobileiOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PortfolioMobileiOS";
+			};
+			name = Release;
+		};
 		68B133563045A8280038F9B8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1105,6 +1240,16 @@
 				684FF0C52FAF39D000BE1DBE /* Debug */,
 				687518822FF90C2500EFF7D1 /* Staging */,
 				684FF0C62FAF39D000BE1DBE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6888815730C070B600E9F890 /* Build configuration list for PBXNativeTarget "SampleTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6888815830C070B600E9F890 /* Debug */,
+				6888815930C070B600E9F890 /* Staging */,
+				6888815A30C070B600E9F890 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
