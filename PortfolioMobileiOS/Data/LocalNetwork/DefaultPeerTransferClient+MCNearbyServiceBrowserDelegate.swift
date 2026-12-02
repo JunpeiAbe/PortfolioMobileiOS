@@ -31,7 +31,7 @@ extension DefaultPeerTransferClient: MCNearbyServiceBrowserDelegate {
                 return
             }
             self.eventContinuation?.yield(
-                .failure(peer: nil, error: error)
+                .failure(error: error)
             )
         }
     }
