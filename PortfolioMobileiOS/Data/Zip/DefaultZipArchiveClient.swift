@@ -1,6 +1,7 @@
 import Foundation
 
-final class DefaultZipArchiveClient: ZipArchiveClient {
+struct DefaultZipArchiveClient: ZipArchiveClient {
+    
     @concurrent
     func createArchive(from fileURL: URL, to archiveURL: URL) async throws {
         guard fileURL.isFileURL, archiveURL.isFileURL else {
@@ -43,20 +44,44 @@ final class DefaultZipArchiveClient: ZipArchiveClient {
         )
     }
     
+    @concurrent
     func extractArchive(at archiveURL: URL, to directoryURL: URL) async throws {
+        guard archiveURL.isFileURL, directoryURL.isFileURL else {
+            throw ZipReadError.invalidURL
+        }
+        let zip = try DefaultZipReader(data: Data(contentsOf: archiveURL))
+        let fileManager: FileManager = .default
+        let stagingURL: URL = directoryURL.deletingLastPathComponent()
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fileManager.createDirectory(at: stagingURL, withIntermediateDirectories: false)
+        defer { try? fileManager.removeItem(at: stagingURL) }
         
+        for entry in zip.entries {
+            try Task.checkCancellation()
+            
+            let targetURL = entry.components.reduce(stagingURL) { url, components in
+                url.appendingPathComponent(components)
+            }
+            
+            if entry.isDirectory {
+                try fileManager.createDirectory(at: targetURL, withIntermediateDirectories: true)
+            } else {
+                try fileManager.createDirectory(at: targetURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try zip.contents(of: entry).write(to: targetURL, options: .withoutOverwriting)
+            }
+        }
+        
+        try Task.checkCancellation()
+        try fileManager.moveItem(at: stagingURL, to: directoryURL)
     }
     
     func extractEntry(named fileName: String, from archiveData: Data) async throws -> Data {
-        return Data()
+        let zip = try DefaultZipReader(data: archiveData)
+        guard let entry = zip.entries.first(where: { !$0.isDirectory && $0.name == fileName }) else {
+            throw ZipReadError.entryNotFound(fileName)
+        }
+        return try zip.contents(of: entry)
     }
-}
-
-private enum ArchiveCreationError: Error {
-    case invalidFileURL
-    case sourceIsNotRegularFile
-    case invalidFileName
-    case missingArchive
 }
 
 extension DefaultZipArchiveClient {
