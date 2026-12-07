@@ -7,7 +7,7 @@ struct DefaultZipArchiveClient: ZipArchiveClient {
         guard fileURL.isFileURL, archiveURL.isFileURL else {
             throw ArchiveCreationError.invalidFileURL
         }
-        let values = try fileURL.resourceValues(forKeys: [ .isRegularFileKey])
+        let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey])
         guard let isRegularFile = values.isRegularFile, isRegularFile else {
             throw ArchiveCreationError.sourceIsNotRegularFile
         }
