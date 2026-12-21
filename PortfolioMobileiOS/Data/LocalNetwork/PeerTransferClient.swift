@@ -3,6 +3,10 @@ import Foundation
 /// UUIDを探索情報と対応付け、Multipeerによる接続・データ送受信を提供する。
 @MainActor
 protocol PeerTransferClient: AnyObject, Sendable {
+    /// イベントを受信するためのストリーム
+    var events: AsyncStream<PeerTransferEvent> { get }
+    /// イベントをストリームへ通知するための継続。
+    var eventContinuation: AsyncStream<PeerTransferEvent>.Continuation { get }
     /// 広告の開始
     func startAdvertising(id: UUID) async throws
     /// 広告の停止
@@ -18,7 +22,7 @@ protocol PeerTransferClient: AnyObject, Sendable {
     /// invitationReceivedで通知された招待を許可
     func respondToInvitation(id: UUID) async throws
     /// 接続済みの相手へデータを送信する。
-    func sendData(_ data: Data, to peerID: UUID, mode: PeerDataDeliveryMode) async throws
+    func sendData(_ data: Data, to peerID: UUID, mode: MCSessionSendDataMode) async throws
     /// 接続済みの相手へローカルファイルを送信し、転送完了まで待つ。
     func sendResource(at fileURL: URL, withName name: String, to peerID: UUID) async throws
 }

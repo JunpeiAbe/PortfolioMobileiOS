@@ -8,7 +8,27 @@ extension DefaultPeerTransferClient: MCSessionDelegate {
         peer peerID: MCPeerID,
         didChange state: MCSessionState
     ) {
-        // TODO: 接続相手の一覧更新と状態通知を実装する。
+        let sourceID = ObjectIdentifier(session)
+        Task { @MainActor [weak self] in
+            guard let current = self?.session,
+                  ObjectIdentifier(current) == sourceID else {
+                return
+            }
+            let connectionState: PeerConnectionState
+            switch state {
+            case .notConnected:
+                connectionState = .notConnected
+            case .connecting:
+                connectionState = .connecting
+            case .connected:
+                connectionState = .connected
+            @unknown default:
+                return
+            }
+            self?.eventContinuation.yield(
+                .connectionStateChanged(state: connectionState)
+            )
+        }
     }
 
     /// 相手から送信されたデータを受け取る。
@@ -17,7 +37,19 @@ extension DefaultPeerTransferClient: MCSessionDelegate {
         didReceive data: Data,
         fromPeer peerID: MCPeerID
     ) {
-        // TODO: データ受信イベントを通知する。
+        let sourceID = ObjectIdentifier(session)
+        Task { @MainActor [weak self] in
+            // 現在のセッションからの通知であることを確認する
+            guard let self,
+                  let current = self.session,
+                  ObjectIdentifier(current) == sourceID else {
+                return
+            }
+            // データ受信イベントを通知する
+            self.eventContinuation.yield(
+                .dataReceived(data)
+            )
+        }
     }
 
     /// バイトストリームの受信を受け取る。データ・リソース送信とは別の必須delegate。

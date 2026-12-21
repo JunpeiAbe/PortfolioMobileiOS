@@ -1,7 +1,7 @@
 import Foundation
 
 enum PeerTransferEvent: Sendable {
-    case peerFound
+    case peerFound(id: UUID)
     case peerLost
     case connectionStateChanged(state: PeerConnectionState)
     /// 応答時に使用する招待IDと、招待元の接続相手。

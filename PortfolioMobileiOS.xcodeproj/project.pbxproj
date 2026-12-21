@@ -71,6 +71,8 @@
 				Constants/LoadingState.swift,
 				Constants/NetworkProtocolType.swift,
 				Constants/NoticeCategory.swift,
+				Constants/PeerInvitationError.swift,
+				Constants/PeerTransferError.swift,
 				Constants/SymbolImage.swift,
 				Constants/UserDefaultsKey.swift,
 				Constants/ZipReadError.swift,

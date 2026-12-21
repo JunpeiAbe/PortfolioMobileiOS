@@ -8,12 +8,50 @@ extension DefaultPeerTransferClient: MCNearbyServiceBrowserDelegate {
         foundPeer peerID: MCPeerID,
         withDiscoveryInfo info: [String: String]?
     ) {
-        // TODO: UUIDとの対応付け、探索相手の一覧更新、発見イベントの通知を実装する。
+        // 広告情報から相手のUUIDを取得する
+        guard let value = info?["peerID"],
+              let id = UUID(uuidString: value) else {
+            return
+        }
+        
+        let sourceID = ObjectIdentifier(browser)
+        let peer = DiscoveredPeer(peerID: peerID)
+        
+        Task { @MainActor [weak self] in
+            // 現在の探索による通知であることを確認する
+            guard let self,
+                  let current = self.browser,
+                  ObjectIdentifier(current) == sourceID else {
+                return
+            }
+            // 同じ相手の重複通知を防ぐ
+            guard self.discoveredPeers[id] != peer.peerID else {
+                return
+            }
+            
+            self.discoveredPeers[id] = peer.peerID
+            
+            // 相手の発見を通知する
+            self.eventContinuation.yield(
+                .peerFound(id: id)
+            )
+        }
     }
 
     /// 発見済みの端末が探索対象から外れたことを受け取る。
     nonisolated func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {
-        // TODO: 探索相手の一覧更新と消失イベントの通知を実装する。
+        // 探索相手の一覧更新と消失イベント通知
+        let sourceID = ObjectIdentifier(browser)
+        Task { @MainActor [weak self] in
+            guard let self,
+                  let current = self.browser,
+                  ObjectIdentifier(current) == sourceID else {
+                return
+            }
+            self.eventContinuation.yield(
+                .peerLost
+            )
+        }
     }
 
     /// 周辺端末の探索開始に失敗したことを受け取る。
@@ -30,7 +68,7 @@ extension DefaultPeerTransferClient: MCNearbyServiceBrowserDelegate {
                   ObjectIdentifier(current) == sourceID else {
                 return
             }
-            self.eventContinuation?.yield(
+            self.eventContinuation.yield(
                 .failure(error: error)
             )
         }
