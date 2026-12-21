@@ -1,4 +1,5 @@
 import Foundation
+import MultipeerConnectivity
 
 /// UUIDを探索情報と対応付け、Multipeerによる接続・データ送受信を提供する。
 @MainActor
