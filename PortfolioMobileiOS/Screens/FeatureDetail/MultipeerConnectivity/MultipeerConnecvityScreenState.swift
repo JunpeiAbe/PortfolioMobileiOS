@@ -4,12 +4,17 @@ import AVFoundation
 
 @MainActor
 @Observable
-final class MultipeerConnectivityScreenState {
+final class MultipeerConnectivityScreenState: ScreenTaskOwner {
+    enum TaskID: Hashable, Sendable {
+        case discovery
+    }
+
     enum SelectableTab: Hashable {
         case qr
         case camera
     }
     
+    let tasks = TaskContainer<TaskID>()
     private let store: any MultipeerConnectivityStore
     
     var loadingState: LoadingState = .idle
@@ -35,9 +40,6 @@ final class MultipeerConnectivityScreenState {
     var receivedData: Data? {
         store.receivedData
     }
-    /// 現在実行中のTask
-    @ObservationIgnored
-    private var task: Task<Void, Never>?
     
     init(store: any MultipeerConnectivityStore) {
         self.store = store
@@ -50,8 +52,9 @@ final class MultipeerConnectivityScreenState {
     func onDisappear() {
         qrCodeImage = nil
         errorMessage = nil
-        task?.cancel()
-        task = Task { [store] in
+        tasks.cancelAll()
+        // 画面が破棄されても停止と切断は最後まで実行する。
+        Task { [store] in
             await store.stopDiscovery()
             store.disconnect()
         }
@@ -60,7 +63,6 @@ final class MultipeerConnectivityScreenState {
     func onTabSelected(selection: SelectableTab) {
         guard selectedTab != selection, loadingState == .idle, connectionState == .notConnected else { return }
         selectedTab = selection
-        task?.cancel()
         startAdvertisingOrScanning()
     }
     
@@ -103,23 +105,18 @@ final class MultipeerConnectivityScreenState {
     private func startAdvertisingOrScanning() {
         qrCodeImage = nil
         errorMessage = nil
-        task = Task { [weak self, store, tab = selectedTab] in
-            guard !Task.isCancelled else { return }
-            do {
-                switch tab {
-                case .qr:
-                    let image = try await store.startAdvertising()
-                    try Task.checkCancellation()
-                    self?.qrCodeImage = image
-                case .camera:
-                    try await store.scanAndConnect()
+        tasks.run(id: .discovery) { [weak self, store, tab = selectedTab] in
+            switch tab {
+            case .qr:
+                let image = try await Task.withCancellationCheck {
+                    try await store.startAdvertising()
                 }
-            } catch is CancellationError {
-                return
-            } catch {
-                guard !Task.isCancelled else { return }
-                print(error)
+                self?.qrCodeImage = image
+            case .camera:
+                try await store.scanAndConnect()
             }
+        } onError: { error in
+            print(error)
         }
     }
 }

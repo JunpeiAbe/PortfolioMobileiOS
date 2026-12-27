@@ -140,6 +140,7 @@
 				Extensions/Bundle.swift,
 				Extensions/Data.swift,
 				Extensions/String.swift,
+				Extensions/Task.swift,
 				Extensions/URLSession.swift,
 				Extensions/View/AppFont.swift,
 				Extensions/View/EnvironmentValue.swift,

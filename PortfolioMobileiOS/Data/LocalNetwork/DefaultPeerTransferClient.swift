@@ -4,6 +4,12 @@ import MultipeerConnectivity
 @MainActor
 @Observable
 final class DefaultPeerTransferClient: NSObject, PeerTransferClient {
+    private enum TaskID: Hashable, Sendable {
+        case connectionTimeout(UUID)
+        case invitationTimeout
+    }
+
+    private let tasks = TaskContainer<TaskID>()
     /// アプリの通信サービスを識別する名前
     private let serviceType = "portfolio-file"
     // 接続状態
@@ -16,9 +22,6 @@ final class DefaultPeerTransferClient: NSObject, PeerTransferClient {
             updateInvitationTimeout()
         }
     }
-    /// 接続招待のタイムアウト処理
-    @ObservationIgnored
-    private var invitationTimeoutTask: Task<Void, Never>?
     // 転送イベント
     @ObservationIgnored
     var onEvent: ((PeerTransferEvent) -> Void)?
@@ -98,18 +101,17 @@ final class DefaultPeerTransferClient: NSObject, PeerTransferClient {
             throw PeerTransferError.peerNotFound
         }
         let token = UUID()
-        // タイムアウト処理
-        let timeout = Task {
-            try await Task.sleep(for: .seconds(30))
-            guard pendingConnection?.token == token else {
+        // 前の接続の終了処理が次の接続の監視を止めないよう、接続ごとにIDを分ける。
+        tasks.scheduleTimeout(id: .connectionTimeout(token), after: .seconds(30)) { [weak self] in
+            guard let self, self.pendingConnection?.token == token else {
                 return
             }
-            let error: PeerTransferError = (session == nil) ? .peerNotFound : .notConnected
-            failPendingConnection(error)
+            let error: PeerTransferError = self.session == nil ? .peerNotFound : .notConnected
+            self.failPendingConnection(error)
         }
         
         defer {
-            timeout.cancel()
+            tasks.cancel(id: .connectionTimeout(token))
         }
         
         try await withTaskCancellationHandler {
@@ -264,21 +266,12 @@ final class DefaultPeerTransferClient: NSObject, PeerTransferClient {
     
     /// 接続招待のタイムアウト処理を更新する
     private func updateInvitationTimeout() {
-        // 既存のタイムアウト処理をキャンセルする
-        invitationTimeoutTask?.cancel()
-        invitationTimeoutTask = nil
-
         guard let id = pendingInvitation?.id else {
+            tasks.cancel(id: .invitationTimeout)
             return
         }
 
-        invitationTimeoutTask = Task { [weak self] in
-            do {
-                try await Task.sleep(for: .seconds(30))
-            } catch {
-                return
-            }
-
+        tasks.scheduleTimeout(id: .invitationTimeout, after: .seconds(30)) { [weak self] in
             // 現在も同じ招待の応答待ちであることを確認する
             guard let self,
                   self.pendingInvitation?.id == id else {
