@@ -4,4 +4,5 @@ enum QRCodeScannerError: Error, Sendable {
     case cameraUnavailable
     case configurationFailed
     case captureFailed
+    case invalidValue
 }

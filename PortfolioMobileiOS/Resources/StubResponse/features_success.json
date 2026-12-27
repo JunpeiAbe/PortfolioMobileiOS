@@ -109,6 +109,11 @@
             "id": "feature_in_app_browser",
             "title": "In-App Browser",
             "category": 21
+        },
+        {
+            "id": "feature_multipeer_connctivity",
+            "title": "MultipeerConnectivity",
+            "category": 22
         }
     ],
     "next_cursor": "feature_location",

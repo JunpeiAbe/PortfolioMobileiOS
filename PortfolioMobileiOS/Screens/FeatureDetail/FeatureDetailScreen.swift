@@ -8,7 +8,7 @@ struct FeatureDetailScreen: View {
     }
     var body: some View {
         VStack(spacing: .zero) {
-                emptyContent()
+            emptyContent()
         }
         .screenBackground()
         .toolBar(

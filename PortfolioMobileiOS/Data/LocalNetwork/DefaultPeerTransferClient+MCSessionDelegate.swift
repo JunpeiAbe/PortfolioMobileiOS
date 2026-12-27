@@ -14,20 +14,18 @@ extension DefaultPeerTransferClient: MCSessionDelegate {
                   ObjectIdentifier(current) == sourceID else {
                 return
             }
-            let connectionState: PeerConnectionState
             switch state {
             case .notConnected:
-                connectionState = .notConnected
+                self?.clearSession()
             case .connecting:
-                connectionState = .connecting
+                self?.connectionState = .connecting
             case .connected:
-                connectionState = .connected
+                self?.connectionState = .connected
+                self?.stopAdvertising()
+                self?.finishConnection(.success(()))
             @unknown default:
                 return
             }
-            self?.eventContinuation.yield(
-                .connectionStateChanged(state: connectionState)
-            )
         }
     }
 
@@ -46,9 +44,7 @@ extension DefaultPeerTransferClient: MCSessionDelegate {
                 return
             }
             // データ受信イベントを通知する
-            self.eventContinuation.yield(
-                .dataReceived(data)
-            )
+            self.onEvent?(.dataReceived(data))
         }
     }
 

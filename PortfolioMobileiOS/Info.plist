@@ -2,21 +2,15 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSCameraUsageDescription</key>
-	<string>接続先のQRコードを読み取るためにカメラを使用します。</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>マップに現在地と現在地から半径200mの範囲を表示するために位置情報を使用します。</string>
 	<key>API_BASE_URL</key>
 	<string>$(API_BASE_URL)</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>remote-notification</string>
-	</array>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_portfolio-file._tcp</string>
 	</array>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>近くの端末を探し、データを送受信するためにローカルネットワークを使用します。</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>

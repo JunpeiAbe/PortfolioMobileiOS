@@ -24,6 +24,7 @@ enum FeatureCategory: Int, Decodable, Hashable {
     case networkMonitor = 19
     case appReview = 20
     case inAppBrowser = 21
+    case multipeerConnectivity = 22
     case unknown = 999
     
     var title: String {
@@ -72,6 +73,8 @@ enum FeatureCategory: Int, Decodable, Hashable {
             "App Review"
         case .inAppBrowser:
             "In-App Browser"
+        case .multipeerConnectivity:
+            "MultipeerConnectivity"
         case .unknown:
             "Unknown"
         }
@@ -123,6 +126,8 @@ enum FeatureCategory: Int, Decodable, Hashable {
             "star.bubble"
         case .inAppBrowser:
             "safari"
+        case .multipeerConnectivity:
+            "questionmark.circle"
         case .unknown:
             "questionmark.circle"
         }

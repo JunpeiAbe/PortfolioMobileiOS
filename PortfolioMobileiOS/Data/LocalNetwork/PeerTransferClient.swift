@@ -4,10 +4,14 @@ import MultipeerConnectivity
 /// UUIDを探索情報と対応付け、Multipeerによる接続・データ送受信を提供する。
 @MainActor
 protocol PeerTransferClient: AnyObject, Sendable {
-    /// イベントを受信するためのストリーム
-    var events: AsyncStream<PeerTransferEvent> { get }
-    /// イベントをストリームへ通知するための継続。
-    var eventContinuation: AsyncStream<PeerTransferEvent>.Continuation { get }
+    /// 接続状態
+    var connectionState: PeerConnectionState { get }
+    /// 探索済みの端末UUID
+    var discoveredPeers: [UUID: MCPeerID] { get }
+    /// 応答待ちの接続招待
+    var pendingInvitation: PendingInvitation? { get }
+    /// 転送イベント
+    var onEvent: ((PeerTransferEvent) -> Void)? { get set }
     /// 広告の開始
     func startAdvertising(id: UUID) async throws
     /// 広告の停止
@@ -21,7 +25,7 @@ protocol PeerTransferClient: AnyObject, Sendable {
     /// 全接続を切断し、進行中の転送を中止する。広告と探索は継続する。
     func disconnect()
     /// invitationReceivedで通知された招待を許可
-    func respondToInvitation(id: UUID) async throws
+    func respondToInvitation(id: UUID, accept: Bool) async throws
     /// 接続済みの相手へデータを送信する。
     func sendData(_ data: Data, to peerID: UUID, mode: MCSessionSendDataMode) async throws
     /// 接続済みの相手へローカルファイルを送信し、転送完了まで待つ。

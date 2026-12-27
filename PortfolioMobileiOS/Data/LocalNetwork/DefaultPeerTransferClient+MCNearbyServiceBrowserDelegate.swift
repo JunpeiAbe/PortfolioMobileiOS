@@ -30,11 +30,8 @@ extension DefaultPeerTransferClient: MCNearbyServiceBrowserDelegate {
             }
             
             self.discoveredPeers[id] = peer.peerID
-            
-            // 相手の発見を通知する
-            self.eventContinuation.yield(
-                .peerFound(id: id)
-            )
+            // 接続対象の端末であれば接続要求する
+            self.inviteIfReady()
         }
     }
 
@@ -42,15 +39,17 @@ extension DefaultPeerTransferClient: MCNearbyServiceBrowserDelegate {
     nonisolated func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {
         // 探索相手の一覧更新と消失イベント通知
         let sourceID = ObjectIdentifier(browser)
+        let peer = DiscoveredPeer(peerID: peerID)
         Task { @MainActor [weak self] in
             guard let self,
                   let current = self.browser,
                   ObjectIdentifier(current) == sourceID else {
                 return
             }
-            self.eventContinuation.yield(
-                .peerLost
-            )
+            // 探索対象から外れた端末IDを削除
+            self.discoveredPeers = self.discoveredPeers.filter {
+                $0.value != peer.peerID
+            }
         }
     }
 
@@ -68,9 +67,9 @@ extension DefaultPeerTransferClient: MCNearbyServiceBrowserDelegate {
                   ObjectIdentifier(current) == sourceID else {
                 return
             }
-            self.eventContinuation.yield(
-                .failure(error: error)
-            )
+            if !self.failPendingConnection(error) {
+                self.onEvent?(.failure(error: error))
+            }
         }
     }
 }

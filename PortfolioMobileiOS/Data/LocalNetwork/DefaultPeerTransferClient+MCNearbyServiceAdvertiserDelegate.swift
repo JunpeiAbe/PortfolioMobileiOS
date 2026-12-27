@@ -21,18 +21,13 @@ extension DefaultPeerTransferClient: MCNearbyServiceAdvertiserDelegate {
             guard let self,
                   let current = self.advertiser,
                   ObjectIdentifier(current) == sourceID,
+                  self.session == nil,
                   self.pendingInvitation == nil else {
                 invitation.handler(false, nil)
                 return
             }
-            
             // 招待を保持する
             self.pendingInvitation = invitation
-            
-            // 招待の受信を通知する
-            self.eventContinuation.yield(
-                .invitationReceived(id: invitation.id)
-            )
         }
     }
 
@@ -50,10 +45,7 @@ extension DefaultPeerTransferClient: MCNearbyServiceAdvertiserDelegate {
                   ObjectIdentifier(current) == sourceID else {
                 return
             }
-            
-            self.eventContinuation.yield(
-                .failure(error: error)
-            )
+            self.onEvent?(.failure(error: error))
         }
     }
 }
