@@ -6,6 +6,8 @@ import MultipeerConnectivity
 protocol PeerTransferClient: AnyObject, Sendable {
     /// 接続状態
     var connectionState: PeerConnectionState { get }
+    /// 接続先の端末UUID
+    var connectedPeerID: UUID? { get }
     /// 探索済みの端末UUID
     var discoveredPeers: [UUID: MCPeerID] { get }
     /// 応答待ちの接続招待

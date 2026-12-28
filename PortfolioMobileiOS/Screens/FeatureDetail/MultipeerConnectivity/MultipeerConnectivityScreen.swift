@@ -44,6 +44,9 @@ struct MultipeerConnectivityScreen: View {
                 loading.hide()
             }
         }
+        .onChange(of: state.connectionState) { _, newValue in
+            print("接続状態: \(newValue)")
+        }
         .alert(
             "接続の招待",
             isPresented: $state.isInvitationPresented,
@@ -81,6 +84,16 @@ struct MultipeerConnectivityScreen: View {
                     .interpolation(.none)
                     .scaledToFit()
                     .frame(maxWidth: 320)
+
+                if state.canSend {
+                    Button("送信") {
+                        state.sendButtonPressed()
+                    }
+                    .buttonStyle(.filled())
+                    .headlineFont()
+                    .frame(maxWidth: 320)
+                    .frame(height: 48)
+                }
             } else {
                 ProgressView("QRコードを準備しています...")
             }

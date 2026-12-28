@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import AVFoundation
+import MultipeerConnectivity
 
 @MainActor
 @Observable
@@ -94,6 +95,14 @@ final class DefaultMultipeerConnectivityStore: MultipeerConnectivityStore {
             accept: accept
         )
     }
+
+    func sendData(_ data: Data) async throws {
+        guard let peerID = peerTransferClient.connectedPeerID else {
+            throw PeerTransferError.notConnected
+        }
+        try await peerTransferClient.sendData(data, to: peerID, mode: .reliable)
+    }
+
     /// アドバタイズ・探索・カメラを停止する
     func stopDiscovery() async {
         peerTransferClient.stopAdvertising()
@@ -134,6 +143,9 @@ final class DefaultMultipeerConnectivityStore: MultipeerConnectivityStore {
         switch event {
         case .dataReceived(let data):
             receivedData = data
+            #if DEBUG
+            print("受信: \(String(decoding: data, as: UTF8.self))")
+            #endif
         case .resourceReceived(let fileURL, let name):
             print(fileURL, name)
         case .failure(let error):

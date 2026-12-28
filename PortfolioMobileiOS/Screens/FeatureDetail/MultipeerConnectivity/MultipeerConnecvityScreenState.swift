@@ -7,6 +7,7 @@ import AVFoundation
 final class MultipeerConnectivityScreenState: ScreenTaskOwner {
     enum TaskID: Hashable, Sendable {
         case discovery
+        case sendData
     }
 
     enum SelectableTab: Hashable {
@@ -33,6 +34,10 @@ final class MultipeerConnectivityScreenState: ScreenTaskOwner {
     /// 接続状態
     var connectionState: PeerConnectionState {
         store.connectionState
+    }
+    /// QRコードを表示する端末から接続後に送信できる。
+    var canSend: Bool {
+        selectedTab == .qr && connectionState == .connected
     }
     /// 応答待ちの接続招待ID
     var pendingInvitationID: UUID? {
@@ -76,11 +81,6 @@ final class MultipeerConnectivityScreenState: ScreenTaskOwner {
             try await store.respondToInvitation(id: id, accept: accept)
 
             errorMessage = nil
-
-            // 接続を許可した場合はQRコードを破棄する
-            if accept {
-                qrCodeImage = nil
-            }
         } catch PeerInvitationError.invalidInvitation {
             return
         } catch is CancellationError {
@@ -90,6 +90,17 @@ final class MultipeerConnectivityScreenState: ScreenTaskOwner {
         }
     }
     
+    func sendButtonPressed() {
+        guard canSend else { return }
+
+        tasks.run(id: .sendData) { [store] in
+            let data = Data("こんにちは、接続テストです。".utf8)
+            try await store.sendData(data)
+        } onError: { error in
+            print("送信失敗: \(error)")
+        }
+    }
+
     /// 接続を切断する
     func disconnect() {
         guard connectionState == .connected else {
@@ -116,8 +127,9 @@ final class MultipeerConnectivityScreenState: ScreenTaskOwner {
                 while !Task.isCancelled {
                     do {
                         try await store.scanAndConnect()
-                    } catch {
-                        print(error)
+                        return
+                    } catch QRCodeScannerError.invalidValue {
+                        continue
                     }
                 }
                 

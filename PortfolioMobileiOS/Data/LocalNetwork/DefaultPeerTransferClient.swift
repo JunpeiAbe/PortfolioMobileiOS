@@ -14,6 +14,16 @@ final class DefaultPeerTransferClient: NSObject, PeerTransferClient {
     private let serviceType = "portfolio-file"
     // 接続状態
     var connectionState: PeerConnectionState = .notConnected
+    /// 1対1の接続が成立している場合に送信先のUUIDを返す。
+    var connectedPeerID: UUID? {
+        guard connectionState == .connected,
+              let peers = session?.connectedPeers,
+              peers.count == 1,
+              let peer = peers.first else {
+            return nil
+        }
+        return UUID(uuidString: peer.displayName)
+    }
     // 探索済みの端末UUID
     var discoveredPeers: [UUID: MCPeerID] = [:]
     /// 応答待ちの接続招待

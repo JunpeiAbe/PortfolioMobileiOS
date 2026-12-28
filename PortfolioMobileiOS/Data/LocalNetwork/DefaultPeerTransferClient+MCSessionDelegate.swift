@@ -16,10 +16,14 @@ extension DefaultPeerTransferClient: MCSessionDelegate {
             }
             switch state {
             case .notConnected:
+                print("接続失敗・切断")
                 self?.clearSession()
             case .connecting:
+                print("接続中")
                 self?.connectionState = .connecting
             case .connected:
+                print("接続成立")
+                print("接続先: \(current.connectedPeers.map(\.displayName))")
                 self?.connectionState = .connected
                 self?.stopAdvertising()
                 self?.finishConnection(.success(()))

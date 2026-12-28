@@ -196,6 +196,12 @@
 - 選択Feature表示
 - Mainまで戻る操作
 
+### MultipeerConnectivityScreenState
+
+- QR表示側から接続先へ固定テキストをUTF-8で送信
+- 未接続・接続中・カメラ側での送信抑止
+- 送信先のUUIDを取得できない場合のエラー
+
 ## Root / Splash
 
 ### RootScreenState

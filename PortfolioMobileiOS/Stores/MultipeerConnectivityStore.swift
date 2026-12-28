@@ -18,6 +18,8 @@ protocol MultipeerConnectivityStore: Sendable {
     func scanAndConnect() async throws
     /// 接続招待に応答する
     func respondToInvitation(id: UUID, accept: Bool) async throws
+    /// 接続済みの相手へデータを送信する
+    func sendData(_ data: Data) async throws
     /// アドバタイズ・探索・カメラを停止する
     func stopDiscovery() async
     /// 接続を切断する
