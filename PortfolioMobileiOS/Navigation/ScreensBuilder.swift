@@ -38,7 +38,14 @@ struct ScreensBuilder {
     }
     @ViewBuilder
     func featureDetailScreen(feature: Feature) -> some View {
-        FeatureDetailScreen(state: dependency.makeFeatureDetailState(feature))
+        FeatureDetailScreen(
+            state: dependency.makeFeatureDetailState(feature),
+            screenBuilder: self
+        )
+    }
+    @ViewBuilder
+    func multipeerConnectivityScreen() -> some View {
+        MultipeerConnectivityScreen(state: dependency.makeMultipeerConnectivityState())
     }
     @ViewBuilder
     func menuRootScreen() -> some View {

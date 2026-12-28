@@ -24,6 +24,8 @@ final class MultipeerConnectivityScreenState: ScreenTaskOwner {
     private(set) var qrCodeImage: UIImage?
     /// エラーメッセージ
     private(set) var errorMessage: String?
+    /// 接続招待アラートの表示状態
+    var isInvitationPresented = false
     /// カメラのプレビューレイヤー
     var previewLayer: AVCaptureVideoPreviewLayer {
         store.previewLayer
@@ -68,9 +70,7 @@ final class MultipeerConnectivityScreenState: ScreenTaskOwner {
     
     /// 接続招待に応答する
     func respondToInvitation(id: UUID, accept: Bool) async {
-        guard selectedTab == .qr, !Task.isCancelled else {
-            return
-        }
+        guard selectedTab == .qr, !Task.isCancelled else { return }
 
         do {
             try await store.respondToInvitation(id: id, accept: accept)
@@ -113,7 +113,14 @@ final class MultipeerConnectivityScreenState: ScreenTaskOwner {
                 }
                 self?.qrCodeImage = image
             case .camera:
-                try await store.scanAndConnect()
+                while !Task.isCancelled {
+                    do {
+                        try await store.scanAndConnect()
+                    } catch {
+                        print(error)
+                    }
+                }
+                
             }
         } onError: { error in
             print(error)

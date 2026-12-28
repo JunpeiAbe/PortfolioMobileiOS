@@ -7,6 +7,8 @@ extension AppDependency {
         userDefaultsClient: UserDefaultsClient? = nil,
         keychainClient: KeychainClient? = nil,
         pushNotificationClient: PushNotificationClient? = nil,
+        qrCodeScannerClient: QRCodeScannerClient? = nil,
+        peerTransferClient: PeerTransferClient? = nil,
         apiClient: URLSessionAPIClient? = nil,
         appInformationRepository: AppInformationRepository? = nil,
         authenticationRepository: AuthenticationRepository? = nil,
@@ -77,6 +79,12 @@ extension AppDependency {
         
         let debugFeaturesStore = DefaultFeaturesStore(
             featuresRepository: debugFeaturesRepository
+        )
+
+        lazy var debugMultipeerConnectivityStore = DefaultMultipeerConnectivityStore(
+            qrCodeGenerator: QRCodeGenerator(),
+            qrCodeScannerClient: qrCodeScannerClient ?? DefaultQRCodeScannerClient(),
+            peerTransferClient: peerTransferClient ?? DefaultPeerTransferClient()
         )
         
         return .init(
@@ -154,6 +162,11 @@ extension AppDependency {
                 return FeatureDetailScreenState(
                     appRouter: debugAppRouter,
                     featuresStore: debugFeaturesStore
+                )
+            },
+            makeMultipeerConnectivityState: {
+                MultipeerConnectivityScreenState(
+                    store: debugMultipeerConnectivityStore
                 )
             }
         )

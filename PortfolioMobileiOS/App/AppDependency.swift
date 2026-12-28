@@ -15,4 +15,5 @@ struct AppDependency {
     var makeSettingState: () -> SettingScreenState
     var makeFeaturesState: () -> FeaturesScreenState
     var makeFeatureDetailState: (Feature) -> FeatureDetailScreenState
+    var makeMultipeerConnectivityState: () -> MultipeerConnectivityScreenState
 }

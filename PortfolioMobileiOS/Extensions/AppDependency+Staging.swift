@@ -65,6 +65,12 @@ extension AppDependency {
         let featuresStore = DefaultFeaturesStore(
             featuresRepository: featuresRepository
         )
+
+        lazy var multipeerConnectivityStore = DefaultMultipeerConnectivityStore(
+            qrCodeGenerator: QRCodeGenerator(),
+            qrCodeScannerClient: DefaultQRCodeScannerClient(),
+            peerTransferClient: DefaultPeerTransferClient()
+        )
         
         return .init(
             appRouter: appRouter,
@@ -141,6 +147,11 @@ extension AppDependency {
                 return FeatureDetailScreenState(
                     appRouter: appRouter,
                     featuresStore: featuresStore
+                )
+            },
+            makeMultipeerConnectivityState: {
+                MultipeerConnectivityScreenState(
+                    store: multipeerConnectivityStore
                 )
             }
         )

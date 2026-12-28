@@ -3,12 +3,21 @@ import SwiftUI
 struct FeatureDetailScreen: View {
     @State var state: FeatureDetailScreenState
     @Environment(\.loading) var loading
-    init(state: FeatureDetailScreenState) {
+    private let screenBuilder: ScreensBuilder
+
+    init(state: FeatureDetailScreenState, screenBuilder: ScreensBuilder) {
         self.state = state
+        self.screenBuilder = screenBuilder
     }
+
     var body: some View {
         VStack(spacing: .zero) {
-            emptyContent()
+            switch state.feature.category {
+            case .multipeerConnectivity:
+                screenBuilder.multipeerConnectivityScreen()
+            default:
+                emptyContent()
+            }
         }
         .screenBackground()
         .toolBar(
@@ -42,6 +51,12 @@ struct FeatureDetailScreen: View {
 
 #Preview {
     let dependency: AppDependency = .debug(keychainClient: StubKeychainClient())
-    FeatureDetailScreen(state: dependency.makeFeatureDetailState(.init(id: UUID().uuidString, title: "Location", category: .location)))
+    ScreensBuilder(dependency: dependency).featureDetailScreen(
+        feature: .init(
+            id: UUID().uuidString,
+            title: FeatureCategory.multipeerConnectivity.title,
+            category: .multipeerConnectivity
+        )
+    )
 }
 
