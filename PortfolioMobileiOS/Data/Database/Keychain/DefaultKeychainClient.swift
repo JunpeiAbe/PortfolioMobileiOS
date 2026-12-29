@@ -99,31 +99,6 @@ struct DefaultKeychainClient: KeychainClient {
             throw KeychainError.unableToDelete(status)
         }
     }
-    
-    // MARK: - String
-    func save(_ string: String, for key: KeychainKey) throws {
-        guard let data = string.data(using: .utf8) else {
-            throw KeychainError.unexpectedData
-        }
-        try save(data, for: key)
-    }
-    
-    func load(for key: KeychainKey) throws -> String {
-        let data: Data = try load(for: key)
-        guard let string = String(data: data, encoding: .utf8) else {
-            throw KeychainError.unexpectedData
-        }
-        return string
-    }
-    
-    // MARK: - Codable
-    func save<T: Codable>(_ object: T, for key: KeychainKey) throws {
-        let data = try JSONEncoder().encode(object)
-        try save(data, for: key)
-    }
-    
-    func load<T: Codable>(forKey key: KeychainKey, as type: T.Type) throws -> T {
-        let data: Data = try load(for: key)
-        return try JSONDecoder().decode(type, from: data)
-    }
 }
+
+extension DefaultKeychainClient: BiometricKeychainClient {}
