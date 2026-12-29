@@ -8,7 +8,7 @@ struct AccessTokenProvider: AccessTokenProviding {
         self.keychainClient = keychainClient
     }
     
-    func getAccessToken() async throws -> String? {
+    func getAccessToken() async throws -> String {
         return try keychainClient.load(for: .accessToken)
     }
 }

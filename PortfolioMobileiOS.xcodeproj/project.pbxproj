@@ -66,6 +66,7 @@
 				Constants/FeatureCategory.swift,
 				Constants/FocusableField.swift,
 				Constants/HttpMethod.swift,
+				Constants/KeyChainAccessibility.swift,
 				Constants/KeychainError.swift,
 				Constants/KeychainKey.swift,
 				Constants/LoadingState.swift,

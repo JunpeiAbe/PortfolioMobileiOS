@@ -3,7 +3,7 @@ import Foundation
 extension AppDependency {
     @MainActor
     static func staging(
-        keychainClient: KeychainClient = DefaultKeychainClient(service: "staging"),
+        keychainClient: KeychainClient = DefaultKeychainClient(serviceName: "staging"),
         pushNotificationClient: PushNotificationClient = DefaultPushNotificationClient(),
         apiClient: URLSessionAPIClient? = nil,
     ) -> Self {

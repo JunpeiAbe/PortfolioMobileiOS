@@ -18,7 +18,7 @@ extension AppDependency {
         
         StubResponseConfigurator.configure()
         let debugUserDefaultsClient = userDefaultsClient ?? DefaultUserDefaultsClient()
-        let debugKeyChainClient = keychainClient ?? DefaultKeychainClient(service: "debug")
+        let debugKeyChainClient = keychainClient ?? DefaultKeychainClient(serviceName: "debug")
         let accessTokenProvider = AccessTokenProvider(keychainClient: debugKeyChainClient)
         let debugPushNotificationClient = pushNotificationClient ?? StubPushNotificationClient()
         
