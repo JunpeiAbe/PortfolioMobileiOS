@@ -8,7 +8,10 @@ enum KeychainError: Error {
     case unableToUpdate(OSStatus)
     case unableToDelete(OSStatus)
     case unexpectedData
-
+    case privateKeyAlreadyExists
+    case unableToGeneratePrivateKey
+    case multiplePrivateKeysFound
+    
     var localizedDescription: String {
         switch self {
         case .unableToSave(let status):
@@ -25,6 +28,12 @@ enum KeychainError: Error {
             return "削除に失敗しました (Status: \(status))"
         case .unexpectedData:
             return "予期しないデータ形式です"
+        case .privateKeyAlreadyExists:
+            return "指定されたタグの秘密鍵は既に存在します"
+        case .unableToGeneratePrivateKey:
+            return "秘密鍵の生成に失敗しました"
+        case .multiplePrivateKeysFound:
+            return "同一タグの秘密鍵が複数存在します"
         }
     }
 }
