@@ -4,22 +4,30 @@ import Security
 struct DefaultKeychainClient: KeychainClient {
     private let serviceName: String
     private let defaultAccessibility: KeychainAccessibility
+    private let accessGroup: String?
     
     
     init(
-        serviceName: String = Bundle.main.bundleIdentifier ?? "keychain client",
+        serviceName: String,
         defaultAccessibility: KeychainAccessibility = .whenUnlockedThisDeviceOnly
     ) {
         self.serviceName = serviceName
         self.defaultAccessibility = defaultAccessibility
+        self.accessGroup = nil
+    }
+    
+    init(
+        serviceName: String,
+        defaultAccessibility: KeychainAccessibility = .whenUnlockedThisDeviceOnly,
+        accessGroup: String
+    ) {
+        self.serviceName = serviceName
+        self.defaultAccessibility = defaultAccessibility
+        self.accessGroup = accessGroup
     }
     
     func save(_ data: Data, for key: KeychainKey, accessibility: KeychainAccessibility?) throws {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: serviceName,
-            kSecAttrAccount as String: key.rawValue
-        ]
+        let query = makeQuery(for: key)
         
         let attributes: [String: Any] = [
             kSecValueData as String: data,
@@ -52,13 +60,10 @@ struct DefaultKeychainClient: KeychainClient {
     }
     
     func load(for key: KeychainKey) throws -> Data {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: serviceName,
-            kSecAttrAccount as String: key.rawValue,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
+        var query = makeQuery(for: key)
+        
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
         
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
@@ -75,11 +80,7 @@ struct DefaultKeychainClient: KeychainClient {
     }
     
     func delete(for key: KeychainKey) throws {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: serviceName,
-            kSecAttrAccount as String: key.rawValue
-        ]
+        var query = makeQuery(for: key)
         
         let status = SecItemDelete(query as CFDictionary)
         
@@ -89,15 +90,29 @@ struct DefaultKeychainClient: KeychainClient {
     }
     
     func deleteAll() throws {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword
-        ]
+        var query = makeQuery()
         
         let status = SecItemDelete(query as CFDictionary)
         
         guard status == errSecSuccess || status == errSecItemNotFound else {
             throw KeychainError.unableToDelete(status)
         }
+    }
+    
+    private func makeQuery(for key: KeychainKey? = nil) -> [String: Any] {
+        var query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: serviceName
+        ]
+        if let key {
+            query[kSecAttrAccount as String] = key.rawValue
+        }
+        
+        if let accessGroup {
+            query[kSecAttrAccessGroup as String] = accessGroup
+        }
+        
+        return query
     }
 }
 

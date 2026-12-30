@@ -5,7 +5,7 @@ extension AppDependency {
     static func release() -> Self {
         let appRouter = DefaultAppRouter()
         let userDefaultsClient = DefaultUserDefaultsClient()
-        let keychainClient = DefaultKeychainClient()
+        let keychainClient = DefaultKeychainClient(serviceName: "release")
         let pushNotificationClient = DefaultPushNotificationClient()
         
         let apiClient = URLSessionAPIClient(
