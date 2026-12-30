@@ -28,3 +28,16 @@ enum KeychainAccessibility: Sendable {
         }
     }
 }
+
+extension KeychainAccessibility {
+    var supportsSynchronization: Bool {
+        switch self {
+        case .whenUnlocked, .afterFirstUnlock:
+            return true
+        case .whenPasscodeSetThisDeviceOnly,
+             .whenUnlockedThisDeviceOnly,
+             .afterFirstUnlockThisDeviceOnly:
+            return false
+        }
+    }
+}

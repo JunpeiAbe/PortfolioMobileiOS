@@ -13,6 +13,7 @@ enum KeychainError: Error {
     case multiplePrivateKeysFound
     case secureEnclaveUnavailable
     case unableToCreateAccessControl
+    case incompatibleAccessibilityForSynchronization
     
     var localizedDescription: String {
         switch self {
@@ -40,6 +41,8 @@ enum KeychainError: Error {
             return "Secure Enclaveを利用できません"
         case .unableToCreateAccessControl:
             return "アクセス制御の作成に失敗しました"
+        case .incompatibleAccessibilityForSynchronization:
+            return "指定されたアクセス制御レベルはiCloud同期に対応していません"
         }
     }
 }

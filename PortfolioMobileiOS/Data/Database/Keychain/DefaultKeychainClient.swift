@@ -5,34 +5,44 @@ struct DefaultKeychainClient: KeychainClient {
     private let serviceName: String
     private let defaultAccessibility: KeychainAccessibility
     private let accessGroup: String?
-    
-    
+    private let isSynchronizable: Bool
+
     init(
         serviceName: String,
-        defaultAccessibility: KeychainAccessibility = .whenUnlockedThisDeviceOnly
+        defaultAccessibility: KeychainAccessibility? = nil,
+        isSynchronizable: Bool = false
     ) {
         self.serviceName = serviceName
         self.defaultAccessibility = defaultAccessibility
+            ?? (isSynchronizable ? .whenUnlocked : .whenUnlockedThisDeviceOnly)
         self.accessGroup = nil
+        self.isSynchronizable = isSynchronizable
     }
     
     init(
         serviceName: String,
-        defaultAccessibility: KeychainAccessibility = .whenUnlockedThisDeviceOnly,
-        accessGroup: String
+        defaultAccessibility: KeychainAccessibility? = nil,
+        accessGroup: String,
+        isSynchronizable: Bool = false
     ) {
         self.serviceName = serviceName
         self.defaultAccessibility = defaultAccessibility
+            ?? (isSynchronizable ? .whenUnlocked : .whenUnlockedThisDeviceOnly)
         self.accessGroup = accessGroup
+        self.isSynchronizable = isSynchronizable
     }
     
     func save(_ data: Data, for key: KeychainKey, accessibility: KeychainAccessibility?) throws {
+        let accessibility = accessibility ?? defaultAccessibility
+        guard !isSynchronizable || accessibility.supportsSynchronization else {
+            throw KeychainError.incompatibleAccessibilityForSynchronization
+        }
+
         let query = makeQuery(for: key)
         
         let attributes: [String: Any] = [
             kSecValueData as String: data,
-            kSecAttrAccessible as String:
-                (accessibility ?? defaultAccessibility).rawValue
+            kSecAttrAccessible as String: accessibility.rawValue
         ]
         
         let status = SecItemUpdate(
@@ -80,7 +90,7 @@ struct DefaultKeychainClient: KeychainClient {
     }
     
     func delete(for key: KeychainKey) throws {
-        var query = makeQuery(for: key)
+        let query = makeQuery(for: key)
         
         let status = SecItemDelete(query as CFDictionary)
         
@@ -90,7 +100,7 @@ struct DefaultKeychainClient: KeychainClient {
     }
     
     func deleteAll() throws {
-        var query = makeQuery()
+        let query = makeQuery()
         
         let status = SecItemDelete(query as CFDictionary)
         
@@ -102,7 +112,8 @@ struct DefaultKeychainClient: KeychainClient {
     private func makeQuery(for key: KeychainKey? = nil) -> [String: Any] {
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: serviceName
+            kSecAttrService as String: serviceName,
+            kSecAttrSynchronizable as String: isSynchronizable
         ]
         if let key {
             query[kSecAttrAccount as String] = key.rawValue
