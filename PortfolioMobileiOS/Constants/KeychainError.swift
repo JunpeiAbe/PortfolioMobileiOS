@@ -11,6 +11,8 @@ enum KeychainError: Error {
     case privateKeyAlreadyExists
     case unableToGeneratePrivateKey
     case multiplePrivateKeysFound
+    case secureEnclaveUnavailable
+    case unableToCreateAccessControl
     
     var localizedDescription: String {
         switch self {
@@ -34,6 +36,10 @@ enum KeychainError: Error {
             return "秘密鍵の生成に失敗しました"
         case .multiplePrivateKeysFound:
             return "同一タグの秘密鍵が複数存在します"
+        case .secureEnclaveUnavailable:
+            return "Secure Enclaveを利用できません"
+        case .unableToCreateAccessControl:
+            return "アクセス制御の作成に失敗しました"
         }
     }
 }

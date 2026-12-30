@@ -1,15 +1,19 @@
 import Foundation
 import Security
+import CryptoKit
 
 protocol PrivateKeychainClient: Sendable {
-    func generateAndSavePrivateKey(tag: String) throws -> SecKey
+    func generateAndSavePrivateKey(tag: String, protection: PrivateKeyProtection) throws -> SecKey
     func loadPrivateKey(tag: String) throws -> SecKey
     func deletePrivateKey(tag: String) throws
 }
 
 extension PrivateKeychainClient {
-    func generateAndSavePrivateKey(tag: String) throws -> SecKey {
-        let applicationTag = Data(tag.utf8)
+    func generateAndSavePrivateKey(tag: String, protection: PrivateKeyProtection) throws -> SecKey {
+        // Secure Enclaveの利用可否を確認
+        guard SecureEnclave.isAvailable else {
+            throw KeychainError.secureEnclaveUnavailable
+        }
         // 既存の秘密鍵を確認
         let query: [String: Any] = makePrivateKeyQuery(tag: tag)
         let status = SecItemCopyMatching(query as CFDictionary, nil)
@@ -21,18 +25,14 @@ extension PrivateKeychainClient {
         guard status == errSecItemNotFound else {
             throw KeychainError.unableToLoad(status)
         }
-        // 秘密鍵の保存属性
-        let privateKeyAttributes: [String: Any] = [
-            kSecAttrIsPermanent as String: true, // 鍵の生成と保存を行う
-            kSecAttrApplicationTag as String: applicationTag,
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        ]
-        // 鍵の生成属性
-        let attributes: [String: Any] = [
-            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom, // 楕円曲線暗号の鍵を指定
-            kSecAttrKeySizeInBits as String: 256, // 鍵サイズを指定
-            kSecPrivateKeyAttrs as String: privateKeyAttributes // 秘密鍵固有の属性を指定
-        ]
+        
+        // 保護方式に応じた鍵生成属性を作成
+        let attributes = try makePrivateKeyAttributes(
+            tag: tag,
+            protection: protection
+        )
+        
+        // 秘密鍵の生成・保存
         var error: Unmanaged<CFError>?
         guard let privateKey = SecKeyCreateRandomKey(attributes as CFDictionary, &error) else {
             if let error {
@@ -102,5 +102,72 @@ extension PrivateKeychainClient {
             kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom, // 楕円曲線暗号の鍵を指定
             kSecAttrApplicationTag as String: Data(tag.utf8)
         ]
+    }
+    
+    /// 鍵生成属性の作成
+    private func makePrivateKeyAttributes(
+        tag: String,
+        protection: PrivateKeyProtection
+    ) throws -> [String: Any] {
+        // 秘密鍵の共通保存属性
+        var privateKeyAttributes: [String: Any] = [
+            kSecAttrIsPermanent as String: true,
+            kSecAttrApplicationTag as String: Data(tag.utf8)
+        ]
+        
+        // 鍵の共通生成属性
+        var attributes: [String: Any] = [
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecAttrKeySizeInBits as String: 256
+        ]
+        
+        switch protection {
+        case .keychain:
+            privateKeyAttributes[kSecAttrAccessible as String] =
+            kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            
+        case .secureEnclave, .secureEnclaveWithBiometric:
+            guard SecureEnclave.isAvailable else {
+                throw KeychainError.secureEnclaveUnavailable
+            }
+            
+            let accessControl = try makeAccessControl(
+                requiresBiometric: protection == .secureEnclaveWithBiometric
+            )
+            
+            privateKeyAttributes[kSecAttrAccessControl as String] =
+            accessControl
+            
+            attributes[kSecAttrTokenID as String] =
+            kSecAttrTokenIDSecureEnclave
+        }
+        
+        attributes[kSecPrivateKeyAttrs as String] = privateKeyAttributes
+        
+        return attributes
+    }
+    
+    /// アクセス制御の作成
+    private func makeAccessControl(requiresBiometric: Bool) throws -> SecAccessControl {
+        var flags: SecAccessControlCreateFlags = .privateKeyUsage
+        
+        if requiresBiometric {
+            flags.insert(.biometryCurrentSet)
+        }
+        
+        var error: Unmanaged<CFError>?
+        
+        guard let accessControl = SecAccessControlCreateWithFlags(
+            nil,
+            kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+            flags,
+            &error
+        ) else {
+            if let error {
+                throw error.takeRetainedValue() as Error
+            }
+            throw KeychainError.unableToCreateAccessControl
+        }
+        return accessControl
     }
 }

@@ -75,6 +75,7 @@
 				Constants/PeerInvitationError.swift,
 				Constants/PeerMessage.swift,
 				Constants/PeerTransferError.swift,
+				Constants/PrivateKeyProtection.swift,
 				Constants/SymbolImage.swift,
 				Constants/UserDefaultsKey.swift,
 				Constants/ZipReadError.swift,
