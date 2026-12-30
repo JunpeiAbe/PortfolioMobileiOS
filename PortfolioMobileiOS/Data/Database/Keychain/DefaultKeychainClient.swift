@@ -102,3 +102,4 @@ struct DefaultKeychainClient: KeychainClient {
 }
 
 extension DefaultKeychainClient: BiometricKeychainClient {}
+extension DefaultKeychainClient: CertificateKeychainClient {}
